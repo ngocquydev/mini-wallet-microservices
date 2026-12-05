@@ -108,10 +108,52 @@ namespace Wallet.API.Infrastructure.Persistence.Migrations
                     b.ToTable("wallets", (string)null);
                 });
 
+            modelBuilder.Entity("Wallet.API.Infrastructure.Persistence.WalletCreationRecord", b =>
+                {
+                    b.Property<string>("Scope")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Key")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("RequestHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ResponseJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("WalletId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Scope", "Key")
+                        .HasName("PK_wallet_creation_requests");
+
+                    b.HasIndex("WalletId");
+
+                    b.ToTable("wallet_creation_requests", (string)null);
+                });
+
             modelBuilder.Entity("Wallet.API.Domain.Entities.LedgerEntry", b =>
                 {
                     b.HasOne("Wallet.API.Domain.Entities.Wallet", null)
                         .WithMany("LedgerEntries")
+                        .HasForeignKey("WalletId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Wallet.API.Infrastructure.Persistence.WalletCreationRecord", b =>
+                {
+                    b.HasOne("Wallet.API.Domain.Entities.Wallet", null)
+                        .WithMany()
                         .HasForeignKey("WalletId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
