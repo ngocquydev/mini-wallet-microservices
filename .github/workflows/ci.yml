@@ -22,13 +22,13 @@ jobs:
             10.0.x
 
       - name: Restore dependencies
-        run: dotnet restore MiniWallet.sln
+        run: dotnet restore MiniWallet.slnx
 
       - name: Check code formatting
-        run: dotnet format MiniWallet.sln --verify-no-changes --no-restore
+        run: dotnet format MiniWallet.slnx --verify-no-changes --no-restore
 
       - name: Build solution
-        run: dotnet build MiniWallet.sln --no-restore --configuration Release
+        run: dotnet build MiniWallet.slnx --no-restore --configuration Release
 
       - name: Run Unit & Integration Tests
-        run: dotnet test MiniWallet.sln --no-build --configuration Release --verbosity normal
+        run: dotnet test MiniWallet.slnx --no-build --configuration Release --verbosity normal
