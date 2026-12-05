@@ -1,0 +1,8 @@
+#!/bin/sh
+branch=$(git symbolic-ref --short HEAD 2>/dev/null)
+
+if [ "$branch" = "main" ] || [ "$branch" = "master" ]; then
+  echo "❌ [BLOCKED] Không được phép push trực tiếp lên nhánh '$branch'!"
+  echo "👉 Hãy tạo nhánh tính năng mới (ví dụ: git checkout -b feat/ten-tinh-nang) và tạo Pull Request."
+  exit 1
+fi

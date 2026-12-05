@@ -1,0 +1,34 @@
+name: MiniWallet CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: |
+            9.0.x
+            10.0.x
+
+      - name: Restore dependencies
+        run: dotnet restore MiniWallet.sln
+
+      - name: Check code formatting
+        run: dotnet format MiniWallet.sln --verify-no-changes --no-restore
+
+      - name: Build solution
+        run: dotnet build MiniWallet.sln --no-restore --configuration Release
+
+      - name: Run Unit & Integration Tests
+        run: dotnet test MiniWallet.sln --no-build --configuration Release --verbosity normal

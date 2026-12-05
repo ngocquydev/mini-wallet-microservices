@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Shared.Contracts/Shared.Contracts.csproj" />
+    <Project Path="src/BuildingBlocks/Shared.Observability/Shared.Observability.csproj" />
+  </Folder>
+  <Folder Name="/src/Gateways/">
+    <Project Path="src/Gateways/ApiGateway/ApiGateway.csproj" />
+  </Folder>
+  <Folder Name="/src/Services/">
+    <Project Path="src/Services/Notification.Worker/Notification.Worker.csproj" />
+    <Project Path="src/Services/Transfer.API/Transfer.API.csproj" />
+    <Project Path="src/Services/Wallet.API/Wallet.API.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Wallet.Tests/Wallet.Tests.csproj" />
+  </Folder>
+</Solution>
