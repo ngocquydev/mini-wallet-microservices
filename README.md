@@ -166,6 +166,30 @@ dotnet watch --project src/Services/Notification.Worker run
 
 Gateway nghe tại `http://localhost:5091`; cần bổ sung `ReverseProxy:Routes` và `ReverseProxy:Clusters` để proxy tới service. Transfer.API nghe tại `http://localhost:5046`, có endpoint mẫu `/weatherforecast`.
 
+## Build và chạy Docker image
+
+Mỗi service có Dockerfile riêng. Chạy các lệnh build từ thư mục gốc repository để Docker có thể đọc các project BuildingBlocks:
+
+```powershell
+docker build -f src/Services/Wallet.API/Dockerfile -t miniwallet/wallet-api:local .
+docker build -f src/Services/Transfer.API/Dockerfile -t miniwallet/transfer-api:local .
+docker build -f src/Gateways/ApiGateway/Dockerfile -t miniwallet/api-gateway:local .
+docker build -f src/Services/Notification.Worker/Dockerfile -t miniwallet/notification-worker:local .
+```
+
+Image dùng build nhiều stage, chỉ chứa output publish trong runtime và chạy với user không phải root. Các API nghe HTTP ở cổng container `8080`. Worker không mở cổng HTTP. `.dockerignore` loại bỏ output build, Git và file secret khỏi build context.
+
+Ví dụ chạy Wallet.API khi PostgreSQL đang được publish ở cổng host `5433` bởi Docker Compose:
+
+```powershell
+$env:ConnectionStrings__WalletDb="Host=host.docker.internal;Port=5433;Database=miniwallet;Username=miniwallet;Password=replace-with-local-password"
+docker run --rm --name miniwallet-wallet-api -p 5194:8080 --add-host host.docker.internal:host-gateway -e ConnectionStrings__WalletDb -e ASPNETCORE_ENVIRONMENT=Development -e OTEL_EXPORTER_OTLP_ENDPOINT=http://host.docker.internal:4317 miniwallet/wallet-api:local
+```
+
+Dừng Wallet.API đang chạy trên host trước để tránh trùng cổng `5194`. Trong container, `localhost` chỉ tới container đó; ví dụ trên kết nối hạ tầng qua host. Truy cập Scalar tại http://localhost:5194/scalar/v1. Chạy migration riêng trước khi gọi API; image không tự áp dụng migration. Biến môi trường Development trong ví dụ dùng để bật Scalar khi chạy local.
+
+Docker Compose hiện chỉ khởi động các dịch vụ hạ tầng; các application image được build/chạy riêng bằng các lệnh trên.
+
 ## Build và kiểm tra
 
 ```powershell
